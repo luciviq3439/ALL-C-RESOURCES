@@ -1,0 +1,69 @@
+   private List<long> foundAddresses6262;
+   private string originalPattern6262 = "";
+   private string replacePattern6262 = "";
+   private bool isModified6262 = false;
+   private bool isFirstClick6262 = true;
+   async void CameraLeft()
+   {
+       MagıcMemory31 memory1 = new MagıcMemory31();
+       try
+       {
+
+
+           string[] processname = { "HD-Player" };
+           bool isprocessrunning = memory1.SetProcess(processname);
+           if (isprocessrunning)
+           {
+
+           }
+           else
+           {
+
+               return;
+           }
+
+           if (isFirstClick6262)
+           {
+               // Aranacak byte pattern
+               foundAddresses6262 = (await memory1.AoBScan(originalPattern6262)).ToList();
+
+               if (foundAddresses6262 == null || !foundAddresses6262.Any())
+               {
+
+                   return;
+               }
+               else
+               {
+
+
+
+               }
+
+               isFirstClick6262 = false;
+           }
+
+           string patternToUse6262 = isModified6262 ? originalPattern6262 : replacePattern6262;
+
+           foreach (long address6262 in foundAddresses6262)
+           {
+               bool replaceSuccess = memory1.AobReplace(address6262, patternToUse6262);
+               if (replaceSuccess)
+               {
+
+               }
+               else
+               {
+                   MessageBox.Show($"Byte pattern could not be replaced at address {address6262}.");
+               }
+           }
+
+           isModified6262 = !isModified6262;
+           Console.Beep(400, 300); // Daha kalın bir ses ve kısa bir süre için ayarlandı.
+
+       }
+       catch (Exception ex)
+       {
+           string errorMsg = $"Error: {ex.Message}";
+
+       }
+   }

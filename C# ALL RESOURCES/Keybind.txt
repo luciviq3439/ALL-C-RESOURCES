@@ -1,0 +1,132 @@
+private async void HotkeyAimbot()
+      {
+          var procesos = Process.GetProcessesByName("HD-Player");
+          if (procesos.Length == 0)
+          {
+              Sta.Text = "Emulator Not Found";
+              Console.Beep(240, 300);
+              return;
+          }
+
+          Sta.Text = aimbotInyectado ? "Restaurando..." : "Injecting...";
+
+          YoddhaMEM Saad = new YoddhaMEM();
+          Saad.OpenProcess(procesos[0].Id);
+
+          string original = "search";
+          string reemplazo = "remplace";
+          string search = aimbotInyectado ? reemplazo : original;
+          string write = aimbotInyectado ? original : reemplazo;
+
+          var startTime = DateTime.Now;
+
+          var results = await Saad.AoBScan2(search, writable: true);
+
+          if (results.Any())
+          {
+              foreach (var addr in results)
+              {
+                  Saad.WriteMemory(addr.ToString("X"), "bytes", write);
+              }
+
+              Console.Beep(500, 150);
+          }
+          else
+          {
+              Sta.Text = $"Pattern not found: {search}";
+              Console.Beep(240, 200);
+          }
+
+          // Esperar hasta completar 2 segundos exactos
+          var elapsed = DateTime.Now - startTime;
+          int restante = (int)(2000 - elapsed.TotalMilliseconds);
+          if (restante > 0)
+              await Task.Delay(restante);
+
+          aimbotInyectado = !aimbotInyectado;
+          Sta.Text = aimbotInyectado ? ":Injected !" : ":Restored !";
+          Console.Beep(800, 300);
+      }
+
+
+
+
+
+
+      private const int WM_HOTKEY = 0x0312;
+
+
+
+
+
+      protected override void WndProc(ref Message m)
+      {
+          base.WndProc(ref m);
+
+          if (m.Msg == WM_HOTKEY)
+          {
+              int id = (int)m.WParam;
+
+              if (id == MYACTION_HOTKEY_ID)
+              {
+                  HotkeyAimbot();
+              }
+
+
+              else if (id == SPEED_HOTKEY_ID)
+              {
+                  // HotkeySpeed();
+              }
+
+          }
+      }
+
+
+
+      protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+      {
+
+
+
+          if (waitingForSpeedKey)
+          {
+              UnregisterHotKey(this.Handle, SPEED_HOTKEY_ID);
+              Speedkey = keyData;
+              label59.Text = Speedkey.ToString();
+              RegisterHotKey(this.Handle, SPEED_HOTKEY_ID, 0, (int)Speedkey);
+              waitingForSpeedKey = false;
+              return true;
+          }
+
+
+          else if (waitingForAimbotKey)
+          {
+              UnregisterHotKey(this.Handle, MYACTION_HOTKEY_ID);
+              aimbotKey = keyData;
+              label59.Text = aimbotKey.ToString();
+              RegisterHotKey(this.Handle, MYACTION_HOTKEY_ID, 0, (int)aimbotKey);
+              waitingForAimbotKey = false;
+              return true;
+          }
+
+          return base.ProcessCmdKey(ref msg, keyData);
+
+      }
+
+      private bool waitingForSpeedKey = false;
+
+      private Keys Speedkey;
+      private Keys aimbotKey;
+
+      private const int SPEED_HOTKEY_ID = 3;
+      private const int MYACTION_HOTKEY_ID = 1;
+      private bool waitingForAimbotKey = false;
+
+
+      private void label59_Click(object sender, EventArgs e)
+      {
+          label59.Text = "   ...";
+          waitingForAimbotKey = true;
+
+ 
+      }

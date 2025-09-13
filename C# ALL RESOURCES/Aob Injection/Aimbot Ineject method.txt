@@ -1,0 +1,33 @@
+if (Process.GetProcessesByName("HD-Player").Length == 0)
+{
+    Sta.Text = "Emulator Not Found!!, Open Emulator First";
+}
+else
+{
+    Int32 proc = Process.GetProcessesByName("HD-Player")[0].Id;
+    memory.OpenProcess(proc);
+    //Waiting to Inject Aimbot
+    Sta.Text = "Wait To Inject AimBot . . .";
+
+    var result = await memory.AoBScan("00 00 00 00 00 00 A5 43 00 00 00 00 ? ? ? ? 00 00 00 00 00 00 00 00 ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ? ? ? ? 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 BF", true, true);
+    if (result.Any())
+    {
+
+        foreach (var CurrentAddress in result)
+        {
+            long Enderecoleitura = CurrentAddress + 0x2C;
+            long EndercoEscrita = CurrentAddress + 0x28;
+
+            var Read = memory.ReadMemory<int>(Enderecoleitura.ToString("X"));
+            memory.WriteMemory(EndercoEscrita.ToString("X"), "int", Read.ToString());
+        }
+        Console.Beep(400, 300);
+        Sta.Text = "Inject AimBot Success";
+        //Inject Aimbot Success
+
+    }
+    else
+    {
+        Sta.Text = "Inject AimBot Faild";
+        Console.Beep(240, 300);
+    }
